@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Портал отдела особых расследований</title>
+<meta name="claude:search" content="закрытый детективный портал для ребёнка: вход по коду, присяга, дистанционный допрос свидетеля, сдача улик и выбор виновного. тёмный служебный стиль, похож на квест или игру-расследование.">
+<style>
+:root{--bg:#0b1424;--card:#121f36;--line:#2a3d62;--tx:#e8edf7;--mut:#8fa0bf;--gold:#d9b45a;--ok:#4cc38a;--bad:#e5645f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Courier New",Courier,monospace;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+header small{color:var(--mut);display:block;font-size:12px}
+header b{color:var(--gold);letter-spacing:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 8px;color:var(--gold);font-size:18px}
+button,input,textarea{font:inherit}
+button{background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.alt{background:transparent;color:var(--tx);border:1px solid var(--line);text-align:left;width:100%;margin:4px 0;font-weight:400}
+button.alt.done{color:var(--mut);border-color:var(--ok)}
+input,textarea{width:100%;background:#0b1424;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+nav button{flex:1;min-width:140px;background:var(--card);color:var(--tx);border:1px solid var(--line)}
+nav button.on{border-color:var(--gold);color:var(--gold)}
+.center{text-align:center}
+.msg{min-height:22px;margin:6px 0}.bad{color:var(--bad)}.ok{color:var(--ok)}
+.bar{height:10px;background:#0b1424;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.vid{background:#000;border-radius:8px;min-height:140px;display:flex;align-items:center;justify-content:center;padding:12px;color:var(--mut)}
+video{width:100%;border-radius:8px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:1.6fr 1fr}}
+.log{color:var(--mut);font-size:14px;min-height:80px}
+.hide{display:none}
+.rst{background:transparent;color:#2a3d62;border:0;font-size:11px;font-weight:400;padding:6px;margin:30px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="login" class="center" style="padding-top:8vh">
+  <div id="logoBig"></div>
+  <h2 style="margin-top:12px">закрытый портал</h2>
+  <p style="color:var(--mut)">введите код доступа (крд) с вашего удостоверения</p>
+  <input id="code" placeholder="код доступа" autocomplete="off" style="text-align:center;max-width:280px">
+  <div><button id="enter">войти</button></div>
+  <div class="msg bad" id="loginMsg"></div>
+</div>
+
+<div id="app" class="hide">
+  <header><div id="logoSmall"></div><div><b>Отдел особых расследований</b><small>дело №298 · гриф: совершенно секретно</small></div></header>
+  <nav id="nav"></nav>
+
+  <section id="s-oath" class="card">
+    <h2>принять присягу</h2>
+    <p id="welcome"></p>
+    <button id="playWelcome">▶ слушать приветствие</button>
+    <hr style="border-color:var(--line);margin:16px 0">
+    <div id="oathBox">
+      <div id="phrase" style="font-size:19px;margin-bottom:8px"></div>
+      <button id="listen">▶ послушать фразу</button>
+      <p style="color:var(--mut);font-size:14px">затем нажмите и держите кнопку, пока повторяете фразу вслух.</p>
+      <button id="hold" style="width:100%;padding:18px">🎤 держите и повторяйте</button>
+      <div class="bar"><i id="holdBar"></i></div>
+      <div id="oathStep" style="color:var(--mut);font-size:14px"></div>
+    </div>
+    <div id="oathDone" class="ok hide"><b>присяга принята.</b> доступ к материалам дела открыт.</div>
+  </section>
+
+  <section id="s-int" class="card hide">
+    <h2>допросить свидетеля</h2>
+    <p style="color:var(--mut);margin-top:0">свидетель выходит на связь дистанционно. задайте все вопросы.</p>
+    <div class="grid">
+      <div id="player" class="vid">выберите вопрос справа</div>
+      <div><div id="qs"></div><div id="intStat" style="color:var(--mut);font-size:14px;margin-top:6px"></div></div>
+    </div>
+  </section>
+
+  <section id="s-ev" class="card hide">
+    <h2>сдать улику</h2>
+    <p style="color:var(--mut);margin-top:0">опишите найденную улику своими словами: что это, какого цвета, из чего. нужно сдать 3 улики.</p>
+    <div id="evList"></div>
+    <div id="evForm">
+      <textarea id="evText" rows="2" placeholder="опишите улику..."></textarea>
+      <button id="evSend">сдать улику</button>
+    </div>
+    <div class="msg" id="evMsg"></div>
+    <div id="lab" class="hide">
+      <h2>лаборатория</h2>
+      <div class="bar"><i id="labBar"></i></div>
+      <div class="log" id="labLog"></div>
+    </div>
+    <div id="verdict" class="hide">
+      <h2>кто украл подарок?</h2>
+      <div id="sus"></div>
+      <div class="msg" id="susMsg"></div>
+    </div>
+    <div id="win" class="hide ok" style="font-size:17px"></div>
+  </section>
+</div>
+<div class="center"><button id="reset" class="rst">начать заново</button></div>
+</div>
+
+<script>
+/* ===== настройки: меняйте здесь ===== */
+const CODE = "092378";                       // код с бейджика (крд)
+const NAME = "Сергеев Александр Артёмович";             // фио
+const LOGO = "";                           // data:image/... со своим логотипом (необязательно)
+const WELCOME_AUDIO = "src/pri_hello.mp3";                  // ссылка на аудио приветствия
+const OATH = [                             // a = ссылка на аудио фразы
+ {t:"Я, Сергеев Александр Артемович, вступая на службу, торжественно клянусь", a:"src/pri_1.mp3"},
+ {t:"быть честным, смелым и внимательным", a:"src/pri_2.mp3"},
+ {t:"защищать слабых и всегда говорить правду", a:"src/pri_3.mp3"},
+ {t:"раскрывать дела и никогда не сдаваться", a:"src/pri_4.mp3"}
+];
+const QS = [                               // v = ссылка на видео ответа
+ {q:"представьтесь, пожалуйста", v:"src/dopr_1.mp4", a:"здравствуйте, агент. я старший сотрудник и по совместительству сестра. меня просили помочь следствию."},
+ {q:"где вы были, когда пропал подарок?", v:"src/dopr_2.mp4", a:"меня не было в квартире. я была на видеосвязи с мамой, и камера телефона показывала окно и часть комнаты."},
+ {q:"что вы видели?", v:"src/dopr_3.mp4", a:"в окне появилась высокая тёмная фигура. она была совсем чёрная, не в красном. и у неё светились глаза."},
+ {q:"что вы слышали?", v:"src/dopr_4.mp4", a:"странный звук «вррр», как будто что-то исчезло. и экран на секунду мигнул фиолетовым."}
+];
+const HOLD_MS = 3000;
+/* ===== улики: слова-ключи (основы) ===== */
+const EV = [
+ {id:"ender", k:["глаз","око","глаза","жемчуж","перл","пэрл","пёрл","эндер","ender","pearl","eye"]},
+ {id:"block", k:["блок","земл","куб","трав","майнкрафт","грунт","кирпич"]},
+ {id:"beads", k:["бус","фиолет","сирен","блест","частиц","шарик","пурпур","лилов"]}
+];
+const SUSPECTS = ["крипер","зомби","скелет","эндермен","ведьма"];
+const ANSWER = "эндермен";
+const SOLUTION = "эндермены боятся воды. скорее всего, вор потерял подарок где-то рядом с водой, пока убегал. ищите там!";
+/* ===================================== */
+
+const $ = id => document.getElementById(id);
+let S = {sworn:false, asked:[], ev:[], checked:false, solved:false, in:false};
+try{ const r = localStorage.getItem("portal"); if(r) S = Object.assign(S, JSON.parse(r)); }catch(e){}
+const save = () => { try{ localStorage.setItem("portal", JSON.stringify(S)); }catch(e){} };
+
+const emblem = '<svg width="%s" height="%s" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg"><path d="M50 4 94 20v36c0 26-18 42-44 50C24 98 6 82 6 56V20z" fill="#12213c" stroke="#d9b45a" stroke-width="4"/><path d="M50 26l7 16h17l-14 10 5 17-15-10-15 10 5-17-14-10h17z" fill="#d9b45a"/></svg>';
+function logo(w){ return LOGO ? '<img src="'+LOGO+'" width="'+w+'" alt="">' : emblem.replace(/%s/g,w); }
+$("logoBig").innerHTML = logo(120)+'<div style="color:var(--gold);letter-spacing:2px;margin-top:8px">мвд россии</div>';
+$("logoSmall").innerHTML = logo(44);
+
+function speak(text){
+  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang="ru-RU"; speechSynthesis.speak(u); }catch(e){}
+}
+function play(src, text){
+  if(src){ new Audio(src).play().catch(()=>{}); }
+}
+
+/* вход */
+function tryLogin(){
+  if($("code").value.trim().toLowerCase() === CODE.toLowerCase()){ S.in = true; save(); start(); }
+  else $("loginMsg").textContent = "неверный код доступа. проверьте удостоверение.";
+}
+$("enter").onclick = tryLogin;
+$("code").onkeydown = e => { if(e.key==="Enter") tryLogin(); };
+
+function start(){
+  $("login").classList.add("hide"); $("app").classList.remove("hide");
+  $("welcome").textContent = "приветствуем, "+NAME+". рады видеть вас на нашем портале. для доступа к материалам дела необходимо принять присягу полицейского. пожалуйста, повторяйте за мной.";
+  renderOath(); renderQs(); renderEv(); nav(S.sworn ? (S.asked.length<QS.length ? "int":"ev") : "oath");
+}
+
+/* навигация */
+function unlocked(s){ return s==="oath" || (s==="int" && S.sworn) || (s==="ev" && S.sworn && S.asked.length>=QS.length); }
+function nav(cur){
+  const names = {oath:"присяга", int:"допрос", ev:"улики"};
+  $("nav").innerHTML = "";
+  Object.keys(names).forEach(s=>{
+    const b = document.createElement("button");
+    const u = unlocked(s);
+    b.textContent = (u?"":"🔒 ")+names[s]; b.className = s===cur?"on":""; b.disabled = !u;
+    b.onclick = ()=>nav(s); $("nav").appendChild(b);
+    $("s-"+s).classList.toggle("hide", s!==cur);
+  });
+}
+
+/* присяга */
+let step = 0, t0 = 0, raf = 0;
+function renderOath(){
+  if(S.sworn){ $("oathBox").classList.add("hide"); $("oathDone").classList.remove("hide"); return; }
+  $("phrase").textContent = "«"+OATH[step].t+"»";
+  $("oathStep").textContent = "фраза "+(step+1)+" из "+OATH.length;
+  $("holdBar").style.width = "0";
+}
+$("playWelcome").onclick = ()=>play(WELCOME_AUDIO, $("welcome").textContent);
+$("listen").onclick = ()=>play(OATH[step].a, OATH[step].t);
+function holdStart(e){
+  e.preventDefault(); t0 = performance.now();
+  cancelAnimationFrame(raf);
+  const tick = ()=>{
+    const p = Math.min(1,(performance.now()-t0)/HOLD_MS);
+    $("holdBar").style.width = (p*100)+"%";
+    if(p>=1){ holdEnd(); step++;
+      if(step>=OATH.length){ S.sworn = true; save(); renderOath(); nav("oath"); }
+      else renderOath();
+      return; }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+function holdEnd(){ cancelAnimationFrame(raf); if(!S.sworn) $("holdBar").style.width = "0"; }
+const h = $("hold");
+["mousedown","touchstart"].forEach(ev=>h.addEventListener(ev,holdStart,{passive:false}));
+["mouseup","mouseleave","touchend","touchcancel"].forEach(ev=>h.addEventListener(ev,holdEnd));
+
+/* допрос */
+function renderQs(){
+  $("qs").innerHTML = "";
+  QS.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.className = "alt"+(S.asked.includes(i)?" done":""); b.textContent = o.q;
+    b.onclick = ()=>ask(i); $("qs").appendChild(b);
+  });
+  $("intStat").textContent = "задано вопросов: "+S.asked.length+" из "+QS.length;
+}
+function ask(i){
+  const o = QS[i], p = $("player");
+  if(o.v){ p.innerHTML = '<video controls autoplay playsinline src="'+o.v+'"></video>'; }
+  else { p.innerHTML = ""; p.textContent = "«"+o.a+"»"; }
+  if(!S.asked.includes(i)){ S.asked.push(i); save(); }
+  renderQs(); nav("int");
+}
+
+/* улики */
+function norm(s){ return s.toLowerCase().replace(/ё/g,"е"); }
+function match(text){
+  const t = norm(text);
+  for(const e of EV){ if(e.k.some(k=>t.includes(norm(k)))) return e.id; }
+  return null;
+}
+function renderEv(){
+  $("evList").innerHTML = S.ev.map((e,i)=>'<div class="card" style="padding:10px;margin:6px 0">улика №'+(i+1)+' принята: «'+e.txt.replace(/</g,"&lt;")+'»</div>').join("");
+  $("evForm").classList.toggle("hide", S.ev.length>=3);
+  if(S.ev.length>=3){ if(!S.checked) runLab(); else showVerdict(); }
+}
+$("evSend").onclick = ()=>{
+  const txt = $("evText").value.trim(), m = $("evMsg");
+  if(!txt){ m.className="msg bad"; m.textContent="опишите улику."; return; }
+  const id = match(txt);
+  if(!id){ m.className="msg bad"; m.textContent="не удалось опознать улику. опишите подробнее: форма, цвет, из чего сделана."; return; }
+  if(S.ev.some(e=>e.id===id)){ m.className="msg bad"; m.textContent="такая улика уже принята. сдайте другую."; return; }
+  S.ev.push({id:id, txt:txt}); save(); $("evText").value="";
+  m.className="msg ok"; m.textContent="улика принята.";
+  renderEv(); nav("ev");
+};
+function runLab(){
+  $("lab").classList.remove("hide"); $("evForm").classList.add("hide");
+  const lines = ["принимаю улики в лабораторию...","сканирую частицы...","сравниваю следы с базой существ...","сверяю показания свидетелей...","формирую заключение..."];
+  const dur = (10+Math.random()*20)*1000, st = performance.now(); let n = 0; $("labLog").innerHTML = "";
+  const iv = setInterval(()=>{
+    const p = Math.min(1,(performance.now()-st)/dur);
+    $("labBar").style.width = (p*100)+"%";
+    if(n < lines.length && p >= n/lines.length){ $("labLog").innerHTML += "> "+lines[n++]+"<br>"; }
+    if(p>=1){ clearInterval(iv); S.checked = true; save(); showVerdict(); }
+  },300);
+}
+function showVerdict(){
+  $("lab").classList.add("hide"); $("verdict").classList.remove("hide");
+  if(S.solved){ solved(); return; }
+  $("sus").innerHTML = "";
+  SUSPECTS.forEach(s=>{
+    const b = document.createElement("button"); b.className="alt"; b.textContent = s;
+    b.onclick = ()=>{
+      if(s===ANSWER){ S.solved = true; save(); solved(); }
+      else { $("susMsg").className="msg bad"; $("susMsg").textContent="улики и показания не сходятся. проверьте признаки ещё раз."; }
+    };
+    $("sus").appendChild(b);
+  });
+}
+function solved(){
+  $("verdict").classList.add("hide"); $("win").classList.remove("hide");
+  $("win").innerHTML = "<h2>дело раскрыто!</h2><p>вор: "+ANSWER+".</p><p>"+SOLUTION+"</p><p><b>поздравляем с раскрытием дела, агент!</b></p>";
+}
+
+let rsT = 0;
+$("reset").onclick = ()=>{
+  const b = $("reset");
+  if(!rsT){ b.textContent = "точно? нажмите ещё раз"; rsT = setTimeout(()=>{ rsT = 0; b.textContent = "начать заново"; }, 4000); return; }
+  try{ localStorage.removeItem("portal"); }catch(e){}
+  try{ speechSynthesis.cancel(); }catch(e){}
+  location.reload();
+};
+
+if(S.in) start();
+</script>
+</body>
+</html>
